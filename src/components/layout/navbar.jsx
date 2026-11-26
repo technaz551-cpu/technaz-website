@@ -15,6 +15,8 @@ const NAV_LINKS = [
   { label: "Product" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
+  { label: "Career", href: "/career" },
+  { label: "Courses", href: "/courses" },
 ];
 
 const DEFAULT_PRODUCT_DROPDOWN = {

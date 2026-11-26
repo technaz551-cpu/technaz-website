@@ -17,6 +17,10 @@ export const technazApi = createApi({
     "Blog",
     "Contact",
     "ContactQueries",
+    "Jobs",
+    "Applications",
+    "Courses",
+    "CourseApplications",
   ],
   endpoints: (builder) => ({
     login: builder.mutation({
@@ -42,6 +46,10 @@ export const technazApi = createApi({
         "Seo",
         "Blog",
         "Contact",
+        "Jobs",
+        "Applications",
+        "Courses",
+        "CourseApplications",
       ],
     }),
     getMe: builder.query({
@@ -201,6 +209,122 @@ export const technazApi = createApi({
       }),
       invalidatesTags: ["Contact"],
     }),
+    getCareerJobs: builder.query({
+      query: () => "/career/jobs",
+      providesTags: ["Jobs"],
+    }),
+    getCareerJob: builder.query({
+      query: (slug) => `/career/jobs/${slug}`,
+      providesTags: (_result, _err, slug) => [{ type: "Jobs", id: slug }],
+    }),
+    createCareerJob: builder.mutation({
+      query: (body) => ({
+        url: "/career/jobs",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+    updateCareerJob: builder.mutation({
+      query: ({ slug, body }) => ({
+        url: `/career/jobs/${slug}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+    setCareerJobPublished: builder.mutation({
+      query: ({ slug, published }) => ({
+        url: `/career/jobs/${slug}`,
+        method: "PATCH",
+        body: { published },
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+    deleteCareerJob: builder.mutation({
+      query: (slug) => ({
+        url: `/career/jobs/${slug}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+    getCareerApplications: builder.query({
+      query: () => "/career/applications",
+      providesTags: ["Applications"],
+    }),
+    updateCareerApplicationStatus: builder.mutation({
+      query: ({ id, status }) => ({
+        url: `/career/applications/${id}`,
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: ["Applications"],
+    }),
+    deleteCareerApplication: builder.mutation({
+      query: (id) => ({
+        url: `/career/applications/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Applications"],
+    }),
+    getCourses: builder.query({
+      query: () => "/courses",
+      providesTags: ["Courses"],
+    }),
+    getCourse: builder.query({
+      query: (slug) => `/courses/${slug}`,
+      providesTags: (_result, _err, slug) => [{ type: "Courses", id: slug }],
+    }),
+    createCourse: builder.mutation({
+      query: (body) => ({
+        url: "/courses",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Courses"],
+    }),
+    updateCourse: builder.mutation({
+      query: ({ slug, body }) => ({
+        url: `/courses/${slug}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Courses"],
+    }),
+    setCoursePublished: builder.mutation({
+      query: ({ slug, published }) => ({
+        url: `/courses/${slug}`,
+        method: "PATCH",
+        body: { published },
+      }),
+      invalidatesTags: ["Courses"],
+    }),
+    deleteCourse: builder.mutation({
+      query: (slug) => ({
+        url: `/courses/${slug}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Courses"],
+    }),
+    getCourseApplications: builder.query({
+      query: () => "/courses/applications",
+      providesTags: ["CourseApplications"],
+    }),
+    updateCourseApplicationStatus: builder.mutation({
+      query: ({ id, status }) => ({
+        url: `/courses/applications/${id}`,
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: ["CourseApplications"],
+    }),
+    deleteCourseApplication: builder.mutation({
+      query: (id) => ({
+        url: `/courses/applications/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["CourseApplications"],
+    }),
   }),
 });
 
@@ -232,4 +356,22 @@ export const {
   useGetContactQueriesQuery,
   useUpdateContactQueryMutation,
   useDeleteContactQueryMutation,
+  useGetCareerJobsQuery,
+  useGetCareerJobQuery,
+  useCreateCareerJobMutation,
+  useUpdateCareerJobMutation,
+  useSetCareerJobPublishedMutation,
+  useDeleteCareerJobMutation,
+  useGetCareerApplicationsQuery,
+  useUpdateCareerApplicationStatusMutation,
+  useDeleteCareerApplicationMutation,
+  useGetCoursesQuery,
+  useGetCourseQuery,
+  useCreateCourseMutation,
+  useUpdateCourseMutation,
+  useSetCoursePublishedMutation,
+  useDeleteCourseMutation,
+  useGetCourseApplicationsQuery,
+  useUpdateCourseApplicationStatusMutation,
+  useDeleteCourseApplicationMutation,
 } = technazApi;

@@ -72,6 +72,24 @@ const NAV_ITEMS = [
       { label: "Form enquiries", href: "/dashboard/pages/contact/queries" },
     ],
   },
+  {
+    label: "Career",
+    icon: Home,
+    basePath: "/dashboard/pages/career",
+    children: [
+      { label: "Jobs", href: "/dashboard/pages/career/jobs" },
+      { label: "Applications", href: "/dashboard/pages/career/applications" },
+    ],
+  },
+  {
+    label: "Courses",
+    icon: Home,
+    basePath: "/dashboard/pages/courses",
+    children: [
+      { label: "Courses", href: "/dashboard/pages/courses" },
+      { label: "Applications", href: "/dashboard/pages/courses/applications" },
+    ],
+  },
   { label: "SEO", href: "/dashboard/pages/seo", icon: Settings },
   { label: "Team", href: "/dashboard/team", icon: Users },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
