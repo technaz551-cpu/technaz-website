@@ -17,6 +17,8 @@ function toApplication(doc, titles) {
     phone: doc.phone,
     education: doc.education,
     experience: doc.experience,
+    city: doc.city || "",
+    age: Number.isInteger(doc.age) ? doc.age : null,
     coverLetter: doc.coverLetter,
     cvUrl: doc.cvUrl,
     status,

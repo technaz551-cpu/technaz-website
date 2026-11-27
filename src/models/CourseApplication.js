@@ -8,8 +8,10 @@ const CourseApplicationSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true },
     education: { type: String, required: true, trim: true },
     experience: { type: String, required: true, trim: true },
+    city: { type: String, required: true, trim: true },
+    age: { type: Number, required: true, min: 1, max: 120 },
     coverLetter: { type: String, required: true, trim: true },
-    cvUrl: { type: String, required: true, trim: true },
+    cvUrl: { type: String, trim: true, default: "" },
     status: {
       type: String,
       enum: ["Pending", "Reviewed", "Shortlisted", "Rejected"],

@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import cloudinary from "@/lib/cloudinary";
 import dbConnect from "@/lib/dbConnect";
 import CourseApplication from "@/models/CourseApplication";
 import { getPublishedCourseBySlug } from "@/lib/courses";
-
-const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 const LIMITS = {
   course: 80,
@@ -13,6 +10,7 @@ const LIMITS = {
   phone: 40,
   education: 300,
   experience: 4000,
+  city: 80,
   coverLetter: 5000,
 };
 
@@ -20,19 +18,25 @@ function readText(formData, key) {
   return String(formData.get(key) || "").trim();
 }
 
-function isPdf(file, bytes) {
-  const name = String(file.name || "").toLowerCase();
-  const type = String(file.type || "").toLowerCase();
-  const header = bytes.subarray(0, 5).toString("utf8");
-  const typeOk =
-    type === "application/pdf" ||
-    type === "application/x-pdf" ||
-    type === "application/octet-stream" ||
-    type === "";
-  return name.endsWith(".pdf") && typeOk && header.startsWith("%PDF");
+function readAge(value) {
+  const text = String(value || "").trim();
+  if (!/^\d+$/.test(text)) return null;
+  const age = Number(text);
+  if (!Number.isInteger(age) || age < 1 || age > 120) return null;
+  return age;
 }
 
-function validateApplication({ course, fullName, email, phone, education, experience, coverLetter }) {
+function validateApplication({
+  course,
+  fullName,
+  email,
+  phone,
+  education,
+  experience,
+  city,
+  age,
+  coverLetter,
+}) {
   if (!course) return "Choose a valid course.";
   if (!fullName) return "Full name is required.";
   if (fullName.length > LIMITS.fullName) return "Full name is too long.";
@@ -48,32 +52,12 @@ function validateApplication({ course, fullName, email, phone, education, experi
   if (education.length > LIMITS.education) return "Education is too long.";
   if (!experience) return "Experience is required.";
   if (experience.length > LIMITS.experience) return "Experience is too long.";
+  if (!city) return "City is required.";
+  if (city.length > LIMITS.city) return "City is too long.";
+  if (age == null) return "Enter a valid age.";
   if (!coverLetter) return "Cover letter is required.";
   if (coverLetter.length > LIMITS.coverLetter) return "Cover letter is too long.";
   return "";
-}
-
-function uploadCv(buffer) {
-  const publicId = `course-cv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: "technaz-website/course-applications",
-        resource_type: "raw",
-        format: "pdf",
-        public_id: publicId,
-      },
-      (error, uploaded) => {
-        if (error || !uploaded?.secure_url) {
-          reject(error || new Error("CV upload did not return a URL."));
-          return;
-        }
-        resolve(uploaded.secure_url);
-      }
-    );
-    stream.end(buffer);
-  });
 }
 
 export async function POST(request) {
@@ -95,8 +79,9 @@ export async function POST(request) {
     const phone = readText(formData, "phone");
     const education = readText(formData, "education");
     const experience = readText(formData, "experience");
+    const city = readText(formData, "city");
+    const age = readAge(formData.get("age"));
     const coverLetter = readText(formData, "coverLetter");
-    const cv = formData.get("cv");
 
     const validationError = validateApplication({
       course,
@@ -105,44 +90,13 @@ export async function POST(request) {
       phone,
       education,
       experience,
+      city,
+      age,
       coverLetter,
     });
 
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 });
-    }
-
-    if (!cv || typeof cv === "string" || typeof cv.arrayBuffer !== "function") {
-      return NextResponse.json(
-        { error: "Upload your CV as a PDF." },
-        { status: 400 }
-      );
-    }
-
-    if (!cv.size || cv.size > MAX_CV_BYTES) {
-      return NextResponse.json(
-        { error: "CV must be a PDF of 5 MB or smaller." },
-        { status: 400 }
-      );
-    }
-
-    const cvBuffer = Buffer.from(await cv.arrayBuffer());
-    if (!isPdf(cv, cvBuffer)) {
-      return NextResponse.json(
-        { error: "CV must be a PDF file." },
-        { status: 400 }
-      );
-    }
-
-    let cvUrl;
-    try {
-      cvUrl = await uploadCv(cvBuffer);
-    } catch (uploadError) {
-      console.error("Course CV upload failed:", uploadError);
-      return NextResponse.json(
-        { error: "Could not store the CV. Please try again." },
-        { status: 500 }
-      );
     }
 
     await dbConnect();
@@ -153,8 +107,9 @@ export async function POST(request) {
       phone,
       education,
       experience,
+      city,
+      age,
       coverLetter,
-      cvUrl,
     });
 
     return NextResponse.json(

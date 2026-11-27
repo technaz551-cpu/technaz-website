@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, X } from "lucide-react";
+import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import {
   useDeleteCareerApplicationMutation,
   useGetCareerApplicationsQuery,
@@ -53,7 +54,6 @@ export default function CareerApplicationsPage() {
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState(null);
-  const [viewId, setViewId] = useState(null);
   const [message, setMessage] = useState(null);
   const [applicationToDelete, setApplicationToDelete] = useState(null);
 
@@ -75,16 +75,6 @@ export default function CareerApplicationsPage() {
   const rangeStart = filtered.length === 0 ? 0 : (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(rangeStart, rangeStart + pageSize);
   const rangeEnd = rangeStart + pageItems.length;
-  const viewed = applications.find((item) => item.id === viewId) || null;
-
-  useEffect(() => {
-    if (!viewed) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") setViewId(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [viewed]);
 
   const openCv = async (item) => {
     const storedUrl = String(item?.cvUrl || "").trim();
@@ -156,7 +146,6 @@ export default function CareerApplicationsPage() {
     setMessage(null);
     try {
       await deleteApplication(item.id).unwrap();
-      if (viewId === item.id) setViewId(null);
       setMessage({ type: "success", text: "Application deleted." });
       refetch();
     } catch (err) {
@@ -314,13 +303,12 @@ export default function CareerApplicationsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setViewId(item.id)}
-                          className="rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-brand-dark hover:border-brand-green hover:text-brand-green"
+                        <Link
+                          href={`/dashboard/pages/career/applications/${item.id}`}
+                          className="inline-flex items-center justify-center rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-brand-dark hover:border-brand-green hover:text-brand-green"
                         >
                           View
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => openCv(item)}
@@ -442,107 +430,6 @@ export default function CareerApplicationsPage() {
         >
           {message.text}
         </p>
-      )}
-
-      {viewed && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-brand-dark/40 p-4 sm:items-center"
-          onClick={() => setViewId(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="application-details-title"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl sm:p-8"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2
-                  id="application-details-title"
-                  className="text-xl font-bold text-brand-dark"
-                >
-                  {viewed.fullName}
-                </h2>
-                <p className="mt-1 text-sm text-brand-gray">
-                  {viewed.jobTitle} · {formatDate(viewed.createdAt)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setViewId(null)}
-                className="rounded-md border border-brand-border p-2 text-brand-gray hover:text-brand-green"
-                aria-label="Close"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-brand-gray">
-                  Email
-                </dt>
-                <dd className="mt-1 text-sm text-brand-dark">{viewed.email}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-brand-gray">
-                  Phone
-                </dt>
-                <dd className="mt-1 text-sm text-brand-dark">{viewed.phone}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-brand-gray">
-                  Education
-                </dt>
-                <dd className="mt-1 text-sm text-brand-dark">
-                  {viewed.education}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-brand-gray">
-                  Experience
-                </dt>
-                <dd className="mt-1 whitespace-pre-wrap text-sm text-brand-dark">
-                  {viewed.experience}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-brand-gray">
-                  Cover letter
-                </dt>
-                <dd className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-brand-dark">
-                  {viewed.coverLetter}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 text-sm text-brand-gray">
-                Status
-                <select
-                  value={viewed.status}
-                  disabled={busyId === viewed.id}
-                  onChange={(event) => handleStatus(viewed, event.target.value)}
-                  className={`${inlineControl} py-1.5 ${statusClass(viewed.status)}`}
-                >
-                  {STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                onClick={() => openCv(viewed)}
-                className="rounded-full bg-brand-green px-5 py-2 text-sm font-semibold text-white hover:bg-brand-green-dark"
-              >
-                Open CV
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </section>
   );

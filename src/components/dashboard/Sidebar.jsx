@@ -157,7 +157,10 @@ export default function Sidebar({ brand }) {
                 {isOpen && (
                   <div className="ml-4 mt-1 space-y-1 border-l border-gray-100 pl-4">
                     {item.children.map((child) => {
-                      const isChildActive = pathname === child.href;
+                      const isChildActive =
+                        pathname === child.href ||
+                        (child.href.endsWith("/applications") &&
+                          pathname.startsWith(`${child.href}/`));
                       return (
                         <Link
                           key={child.href}

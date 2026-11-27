@@ -13,6 +13,8 @@ const EMPTY_FORM = {
   phone: "",
   education: "",
   experience: "",
+  city: "",
+  age: "",
   coverLetter: "",
 };
 
@@ -26,7 +28,6 @@ export default function CourseDetails({ course }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
-  const [cv, setCv] = useState(null);
 
   useEffect(() => {
     setShowForm(false);
@@ -34,7 +35,6 @@ export default function CourseDetails({ course }) {
     setSubmitting(false);
     setError("");
     setForm(EMPTY_FORM);
-    setCv(null);
   }, [course.slug]);
 
   useEffect(() => {
@@ -64,47 +64,13 @@ export default function CourseDetails({ course }) {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleFile = (event) => {
-    const file = event.target.files?.[0] || null;
-    if (
-      file &&
-      file.type &&
-      file.type !== "application/pdf" &&
-      file.type !== "application/x-pdf" &&
-      file.type !== "application/octet-stream"
-    ) {
-      setCv(null);
-      setError("CV must be a PDF file.");
-      event.target.value = "";
-      return;
-    }
-    setError("");
-    setCv(file);
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (!cv) {
-      setError("Upload your CV as a PDF.");
-      return;
-    }
-    if (
-      cv.type &&
-      cv.type !== "application/pdf" &&
-      cv.type !== "application/x-pdf" &&
-      cv.type !== "application/octet-stream"
-    ) {
-      setError("CV must be a PDF file.");
-      return;
-    }
-    if (!cv.name.toLowerCase().endsWith(".pdf")) {
-      setError("CV must be a PDF file.");
-      return;
-    }
-    if (cv.size > 5 * 1024 * 1024) {
-      setError("CV must be a PDF of 5 MB or smaller.");
+    const age = Number(form.age);
+    if (!Number.isInteger(age) || age < 1 || age > 120) {
+      setError("Enter a valid age.");
       return;
     }
 
@@ -115,8 +81,9 @@ export default function CourseDetails({ course }) {
     body.append("phone", form.phone);
     body.append("education", form.education);
     body.append("experience", form.experience);
+    body.append("city", form.city);
+    body.append("age", String(age));
     body.append("coverLetter", form.coverLetter);
-    body.append("cv", cv);
 
     setSubmitting(true);
     try {
@@ -130,7 +97,6 @@ export default function CourseDetails({ course }) {
         return;
       }
       setForm(EMPTY_FORM);
-      setCv(null);
       setShowForm(false);
       setShowSuccess(true);
       if (event.target && typeof event.target.reset === "function") {
@@ -228,6 +194,39 @@ export default function CourseDetails({ course }) {
                     className={inputClasses}
                   />
                 </div>
+                <div>
+                  <label htmlFor="city" className="mb-2 block text-sm font-semibold text-brand-dark">
+                    City
+                  </label>
+                  <input
+                    id="city"
+                    name="city"
+                    type="text"
+                    value={form.city}
+                    onChange={handleChange}
+                    required
+                    autoComplete="address-level2"
+                    className={inputClasses}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="age" className="mb-2 block text-sm font-semibold text-brand-dark">
+                    Age
+                  </label>
+                  <input
+                    id="age"
+                    name="age"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={120}
+                    step={1}
+                    value={form.age}
+                    onChange={handleChange}
+                    required
+                    className={inputClasses}
+                  />
+                </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="experience" className="mb-2 block text-sm font-semibold text-brand-dark">
                     Experience
@@ -241,21 +240,6 @@ export default function CourseDetails({ course }) {
                     rows={4}
                     className={`${inputClasses} resize-y`}
                   />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="cv" className="mb-2 block text-sm font-semibold text-brand-dark">
-                    CV Upload (PDF)
-                  </label>
-                  <input
-                    id="cv"
-                    name="cv"
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    onChange={handleFile}
-                    required
-                    className="block w-full text-sm text-brand-dark file:mr-4 file:rounded-full file:border-0 file:bg-brand-green file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-brand-green-dark"
-                  />
-                  <p className="mt-2 text-xs text-brand-gray">PDF only, up to 5 MB.</p>
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="coverLetter" className="mb-2 block text-sm font-semibold text-brand-dark">

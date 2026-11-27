@@ -341,18 +341,18 @@ export default function JobDetails({ job }) {
       </section>
 
       <section className="py-12 md:py-16">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-5 lg:grid-cols-2 lg:gap-8 lg:px-6">
-          <article className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm md:p-8">
-            <h2 className="text-lg font-bold text-brand-dark sm:text-xl">
+        <div className="px-4 sm:px-5 lg:px-6">
+          <article className="mx-auto w-full max-w-[900px] rounded-2xl border border-brand-border bg-white p-[28px] shadow-sm">
+            <h2 className="text-base font-bold text-brand-dark sm:text-lg">
               About the role
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-brand-dark/80 md:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-brand-dark/80 md:text-base">
               {job.about}
             </p>
-            <h3 className="mt-8 text-base font-bold text-brand-dark">
+            <h3 className="mt-6 text-sm font-bold text-brand-dark sm:text-base">
               What you will do
             </h3>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-brand-dark/80 md:text-base">
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-brand-dark/80 md:text-base">
               {job.responsibilities.map((item) => (
                 <li key={item} className="flex gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-green" />
@@ -360,13 +360,13 @@ export default function JobDetails({ job }) {
                 </li>
               ))}
             </ul>
-          </article>
 
-          <article className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm md:p-8">
-            <h2 className="text-lg font-bold text-brand-dark sm:text-xl">
+            <div className="my-6 border-t border-brand-border" />
+
+            <h2 className="text-base font-bold text-brand-dark sm:text-lg">
               What we are looking for
             </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-brand-dark/80 md:text-base">
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-brand-dark/80 md:text-base">
               {job.requirements.map((item) => (
                 <li key={item} className="flex gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-green" />

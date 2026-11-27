@@ -53,6 +53,8 @@ export async function PATCH(request, { params }) {
           phone: application.phone,
           education: application.education,
           experience: application.experience,
+          city: application.city || "",
+          age: Number.isInteger(application.age) ? application.age : null,
           coverLetter: application.coverLetter,
           cvUrl: application.cvUrl,
           status: application.status,

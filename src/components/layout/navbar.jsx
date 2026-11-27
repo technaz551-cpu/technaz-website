@@ -14,7 +14,6 @@ const NAV_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Product" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
   { label: "Career", href: "/career" },
   { label: "Courses", href: "/courses" },
 ];
@@ -308,7 +307,7 @@ export default function Navbar({ content, productsContent, brand }) {
           href="/contact"
           className="hidden items-center justify-center rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark md:inline-flex"
         >
-          Get a Quote
+          Contact
         </Link>
 
         {/* Mobile Menu Button */}
@@ -434,7 +433,7 @@ export default function Navbar({ content, productsContent, brand }) {
             onClick={() => setIsOpen(false)}
             className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-brand-green px-5 py-2.5 text-sm font-semibold text-white"
           >
-            Get a Quote
+            Contact
           </Link>
         </div>
       )}
